@@ -51,6 +51,8 @@
   --cv-bg:#0E161B;
   --cv-grid:rgba(255,255,255,.05);
   --grid-hi:rgba(47,208,143,.2); /* подсвеченная сетка под курсором */
+  --lamp-core:rgba(47,208,143,.15);  /* яркое ядро «лампы» */
+  --lamp-soft:rgba(47,208,143,.07);  /* широкое мягкое свечение */
   --dot-core:rgba(47,208,143,.4);   /* ядро точки */
   --dot-glow:rgba(47,208,143,.17);  /* ближнее свечение */
   --dot-glow2:rgba(47,208,143,.05); /* дальнее свечение */
@@ -102,6 +104,23 @@ body.theme-ready{ transition:background-color .3s, color .3s; }
 }
 /*.bg-glow.on{ opacity:1; }
 @media (hover:none){ .bg-glow{ display:none; } }*/
+/* зелёный «засвет» справа: свет лампы за краем экрана */
+body::before{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(ellipse 38% 46% at 100% 34%, var(--lamp-core), transparent 100%),
+    radial-gradient(ellipse 62% 95% at 100% 40%, var(--lamp-soft), transparent 100%);
+  animation:lamp 9s ease-in-out infinite alternate;
+}
+@keyframes lamp{ from{ opacity:.82; } to{ opacity:1; } }
+@media (max-width:760px){
+  body::before{
+    background:
+      radial-gradient(ellipse 60% 34% at 100% 28%, var(--lamp-core), transparent 100%),
+      radial-gradient(ellipse 100% 70% at 100% 34%, var(--lamp-soft), transparent 100%);
+  }
+}
+@media (prefers-reduced-motion: reduce){ body::before{ animation:none; } }
 ::selection{ background:var(--signal); color:#fff; }
 
 a{ color:inherit; }
@@ -582,6 +601,7 @@ html.light{
   --signal:#128A5C; --signal-soft:#DCF0E6;
   --cv-bg:#EFF3F3; --cv-grid:rgba(16,24,31,.05);
   --grid-hi:rgba(18,138,92,.24);
+  --lamp-core:rgba(18,138,92,.16); --lamp-soft:rgba(18,138,92,.06);
   --dot-core:rgba(18,138,92,.5); --dot-glow:rgba(18,138,92,.2); --dot-glow2:rgba(18,138,92,.06);
   --cursor-zoom:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none'%3E%3Ccircle cx='13' cy='13' r='8' fill='%23fff' fill-opacity='.85' stroke='%2310181F' stroke-width='2.5'/%3E%3Cpath d='M19 19l8 8' stroke='%2310181F' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M13 9v8M9 13h8' stroke='%23128A5C' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 13 13, zoom-in;
 }
