@@ -88,15 +88,15 @@ body.theme-ready{ transition:background-color .3s, color .3s; }
 .bg-glow{
   --mx:-999px; --my:-999px;
   position:fixed; inset:0; z-index:-1; pointer-events:none;
-  opacity:0; transition:opacity .6s ease; /* плавно появляется/гаснет */
+  opacity:1; transition:opacity .6s ease; /* плавно появляется/гаснет */
   background:radial-gradient(
     circle,
     var(--grid-hi) 1.5px,
     transparent 2px
   ) 0 var(--oy,0px)/48px 48px;
 }
-.bg-glow.on{ opacity:1; }
-@media (hover:none){ .bg-glow{ display:none; } }
+/*.bg-glow.on{ opacity:1; }
+@media (hover:none){ .bg-glow{ display:none; } }*/
 ::selection{ background:var(--signal); color:#fff; }
 
 a{ color:inherit; }
