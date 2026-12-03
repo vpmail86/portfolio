@@ -174,7 +174,7 @@ nav.tb-links a.active{ color:var(--ink); font-weight:500; }
 .burger{
   display:none; flex-direction:column; justify-content:center; gap:5px; flex:none;
   width:38px; height:36px; padding:0;
-  border:1.5px solid var(--ink); border-radius:4px; background:var(--card); cursor:pointer;
+  border:1.5px solid var(--ink); border-radius:6px; background:var(--card); cursor:pointer;
 }
 .burger span{ width:16px; height:2px; background:var(--ink); margin:0 auto; transition:transform .2s ease, opacity .2s ease; }
 .burger.open span:nth-child(1){ transform:translateY(7px) rotate(45deg); }
@@ -457,7 +457,7 @@ footer.contact{ padding:80px var(--gap) 0; border-top:1.5px solid var(--line); }
 }
 .contact-panel > *{ position:relative; z-index:1; }
 .contact-panel .case-kicker{ margin-bottom:18px; color:var(--signal); }
-.contact-panel h2{ font-size:clamp(28px,3.8vw,55px); line-height:1.15; max-width:15ch; margin-bottom:30px; }
+.contact-panel h2{ font-size:clamp(48px,3.8vw,120px); line-height:1.12; max-width:15ch; margin-bottom:30px; }
 .contact-links{ display:flex; gap:12px 24px; flex-wrap:wrap; }
 .contact-links a{ font-family:var(--mono); font-size:16px; text-decoration:none; border-bottom:2px solid var(--signal); padding-bottom:3px; }
 .contact-links a:hover{ color:var(--signal); }
@@ -886,7 +886,7 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
 .proj-thumb img{ position:absolute; inset:0; width:100%; height:100%; box-sizing:border-box; padding:16% 18%; object-fit:contain; object-position:center; display:block; transition:transform .6s cubic-bezier(.2,.8,.2,1); }
 .proj-card:hover .proj-thumb img{ transform:scale(1.08); }
 .proj-go{ position:absolute; top:10px; right:10px; width:34px; height:34px; display:flex; align-items:center; justify-content:center; border:1.5px solid var(--ink); border-radius:50%; background:var(--paper); font-size:16px; opacity:0; transform:translate(-4px,4px); transition:opacity .2s, transform .2s, background .2s; }
-.proj-card:hover .proj-go{ opacity:1; transform:none; /*background:var(--signal);*/ color:#0C1217; border-color:var(--signal); }
+.proj-card:hover .proj-go{ opacity:1; transform:none; /*background:var(--signal); color:#0C1217*/; border-color:var(--signal); }
 .proj-body{ padding:16px 18px 20px; }
 .proj-tag{ display:inline-block; margin-bottom:10px; font-family:var(--mono); font-size:11px; font-weight:600; color:var(--signal); border:1px solid var(--line-strong); border-radius:100px; padding:3px 10px; }
 .proj-body h3{ font-size:19px; margin-bottom:8px; }
@@ -929,7 +929,7 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
 .talk{ display:grid; grid-template-columns:360px 1fr; gap:60px; align-items:center; }
 .talk-photo{ border:1.5px solid var(--ink); background:var(--card); box-shadow:6px 6px 0 var(--signal); }
 .talk-photo img{ display:block; width:100%; aspect-ratio:1; object-fit:cover; }
-.talk h3{ font-size:clamp(24px,3vw,44px); line-height:1.15; margin-bottom:18px;  }
+.talk h3{ font-size:clamp(24px,3vw,58px); line-height:1.15; margin-bottom:18px;  }
 .talk p{  margin:0 0 26px; font-size:17px; line-height:1.65; color:var(--muted); }
 
 /* футер */
