@@ -825,6 +825,20 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
   .modal-body{ padding:26px 20px 30px; }
   .modal-body .contact-links{ flex-direction:column; gap:18px; align-items:flex-start; }
   .hero-doc d{ display:none; }
+  body{
+  background:
+    linear-gradient(var(--paper2) 1px, transparent 1px) 0 0/100% 38px,
+    linear-gradient(90deg, var(--paper2) 1px, transparent 1px) 0 0/38px 100%,
+    var(--paper);
+}
+
+.bg-glow{
+  background:radial-gradient(
+    circle,
+    var(--grid-hi) 1.5px,
+    transparent 2px
+  ) 0 var(--oy,0px)/38px 38px;
+}
 }
 
 /* ---------- 9.9  уменьшенная анимация ---------- */
