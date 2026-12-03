@@ -92,8 +92,8 @@ body.theme-ready{ transition:background-color .3s, color .3s; }
   background:
     linear-gradient(var(--grid-hi) 1px, transparent 1px) 0 var(--oy,0px)/100% 48px,
     linear-gradient(90deg, var(--grid-hi) 1px, transparent 1px) 0 0/48px 100%;
-  -webkit-mask-image:radial-gradient(circle 260px at var(--mx) var(--my), rgba(0,0,0,.85) 0%, rgba(0,0,0,.55) 55%, transparent 100%);
-          mask-image:radial-gradient(circle 260px at var(--mx) var(--my), rgba(0,0,0,.85) 0%, rgba(0,0,0,.55) 55%, transparent 100%);
+  -webkit-mask-image:radial-gradient(circle 260px at var(--mx) var(--my), rgba(0,0,0,.85) 0%, rgba(0,0,0,.50) 50%, transparent 100%);
+          mask-image:radial-gradient(circle 260px at var(--mx) var(--my), rgba(0,0,0,.85) 0%, rgba(0,0,0,.50) 50%, transparent 100%);
 }
 .bg-glow.on{ opacity:1; }
 @media (hover:none){ .bg-glow{ display:none; } }
@@ -355,7 +355,7 @@ nav.tb-links a.active{ color:var(--ink); font-weight:500; }
 }
 .case-visual:hover::after{ inset:6px; }
 
-.case-body{ display:flex; flex-direction:column; justify-content:center; padding:34px; }
+.case-body{ display:flex; flex-direction:column; justify-content:center; padding:34px; background: var(--card);}
 .case-kicker{ margin-bottom:10px; font-family:var(--mono); font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.07em; }
 .case-body h3{ font-size:20px; line-height:1.2; margin-bottom:14px; }
 .case-body p{ font-size:15px; color:var(--muted); line-height:1.65; margin:0 0 14px; }
