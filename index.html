@@ -71,20 +71,12 @@ html.light{ color-scheme:light; }
 body{
   --sh:var(--line-strong);
   margin:0;
-  background:radial-gradient(
-    circle,
-    var(--grid-hi) 1.5px,
-    transparent 2px
-  ) var(--gx, 0px) var(--oy, 0px) / 48px 48px;
-    /*linear-gradient(var(--paper2) 1px, transparent 1px) 0 0/100% 48px,
+  background:
+    linear-gradient(var(--paper2) 1px, transparent 1px) 0 0/100% 48px,
     linear-gradient(90deg, var(--paper2) 1px, transparent 1px) 0 0/48px 100%,
-    var(--paper);*/
+    var(--paper);
   background-attachment:local;
-  /*background-position:0 var(--py,0px), 0 0, 0 0; /* параллакс сетки */
-  background-position:
-  0 var(--py, 0px),
-  var(--px, 0px) 0,
-  0 0;
+  background-position:0 var(--py,0px), 0 0, 0 0; /* параллакс сетки */
   color:var(--ink);
   font-family:var(--sans);
   font-size:16px;
@@ -239,7 +231,7 @@ nav.tb-links a.active{ color:var(--ink); font-weight:500; }
 /*.hero h1::after{ content:"_"; color:var(--signal); animation:blink 1s steps(1) infinite; }*/
 .hero h1 d{
   display:block; 
-  font-family:var(--cond); font-weight:400; font-size:28px; color:var(--ink); text-shadow:none;
+  font-family:var(--mono); font-weight:400; font-size:28px; color:var(--ink); text-shadow:none;text-transform: uppercase;
 }
 .hero-sub{ font-size:19px; color:var(--muted); max-width:56ch; line-height:1.6; margin-bottom:28px; }
 
@@ -1688,217 +1680,67 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
     document.documentElement.classList.remove('light');
     requestAnimationFrame(() => requestAnimationFrame(() => body.classList.add('theme-ready')));
 
-    // ==========================================
-// BACKGROUND PARALLAX
-// Движение сетки и точек за курсором
-// ==========================================
+    // spine progress + grid parallax
+    const wrap = document.querySelector('.wrap');
+    const glow = document.getElementById('bgGlow');
+    const onScroll = () => {
+      const r = wrap.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (innerHeight * .55 - r.top) / r.height));
+      wrap.style.setProperty('--p', (p * 100) + '%');
+      if (!reduce) body.style.setProperty('--py', (scrollY * .25) + 'px');
+      // подсвеченная сетка должна лежать ровно поверх сетки фона (с учётом параллакса)
+      if (glow) glow.style.setProperty('--oy', ((reduce ? 0 : scrollY * .25) - scrollY) + 'px');
+    };
+    addEventListener('scroll', onScroll, { passive:true });
+    addEventListener('resize', onScroll); onScroll();
 
-(() => {
-  const body = document.body;
-  const wrap = document.querySelector('.wrap');
-  const glow = document.getElementById('bgGlow');
+    // staggered reveal
+    const rio = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); rio.unobserve(e.target); }
+    }), { threshold:.15 });
+    document.querySelectorAll('.pin-row, .process .step, .chip, .spec-table .cell, .section-intro, .proj-card, .lab-card').forEach(el => {
+      el.classList.add('rv');
+      const i = [...el.parentElement.children].indexOf(el);
+      el.style.setProperty('--d', (i * 70) + 'ms');
+      rio.observe(el);
+    });
 
-  const reduceMotion = matchMedia(
-    '(prefers-reduced-motion: reduce)'
-  ).matches;
+    // count-up numbers
+    const cio = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      cio.unobserve(e.target);
+      const el = e.target, to = +el.dataset.to, t0 = performance.now();
+      const step = t => {
+        const k = Math.min(1, (t - t0) / 1400);
+        el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3)));
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }), { threshold:.6 });
+    document.querySelectorAll('.count').forEach(c => {
+      if (!reduce) { c.textContent = '0'; cio.observe(c); }
+    });
+  })();
 
-  const hasMouse = matchMedia(
-    '(hover: hover)'
-  ).matches;
-
-  // Скорость движения слоёв
-  const GRID_X = 7;
-  const GRID_Y = 5;
-
-  const DOTS_X = 10;
-  const DOTS_Y = 7;
-
-  // Плавность следования за курсором
-  const EASE = reduceMotion ? 1 : 0.075;
-
-  // Положение курсора
-  let targetX = 0;
-  let targetY = 0;
-
-  // Текущее положение фона
-  let currentX = 0;
-  let currentY = 0;
-
-  let animationFrame = 0;
-
-  // ------------------------------------------
-  // Обновление положения фоновых слоёв
-  // ------------------------------------------
-
-  const render = () => {
-    const scrollOffset = reduceMotion
-      ? 0
-      : window.scrollY * 0.25;
-
-    // Основная сетка
-    body.style.setProperty(
-      '--px',
-      (currentX * GRID_X) + 'px'
-    );
-
-    body.style.setProperty(
-      '--py',
-      (scrollOffset + currentY * GRID_Y) + 'px'
-    );
-
-    // Слой точек
-    if (glow) {
-      glow.style.setProperty(
-        '--gx',
-        (currentX * DOTS_X) + 'px'
-      );
-
-      glow.style.setProperty(
-        '--oy',
-        (scrollOffset - window.scrollY + currentY * DOTS_Y) + 'px'
-      );
-    }
-  };
-
-  // ------------------------------------------
-  // Плавная анимация движения
-  // ------------------------------------------
-
-  const animate = () => {
-    currentX += (targetX - currentX) * EASE;
-    currentY += (targetY - currentY) * EASE;
-
-    render();
-
-    const distanceX = Math.abs(targetX - currentX);
-    const distanceY = Math.abs(targetY - currentY);
-
-    if (distanceX > 0.01 || distanceY > 0.01) {
-      animationFrame = requestAnimationFrame(animate);
-    } else {
-      currentX = targetX;
-      currentY = targetY;
-
-      render();
-
-      animationFrame = 0;
-    }
-  };
-
-  // ------------------------------------------
-  // Реакция на движение курсора
-  // ------------------------------------------
-
-  const onPointerMove = (event) => {
-    if (reduceMotion || !hasMouse) return;
-
-    // Нормализуем положение курсора
-    // Диапазон от -1 до 1
-    targetX = (
-      (event.clientX / window.innerWidth) - 0.5
-    ) * 2;
-
-    targetY = (
-      (event.clientY / window.innerHeight) - 0.5
-    ) * 2;
-
-    // Центр круглой подсветки
-    if (glow) {
-      glow.style.setProperty(
-        '--mx',
-        event.clientX + 'px'
-      );
-
-      glow.style.setProperty(
-        '--my',
-        event.clientY + 'px'
-      );
-
+  // подсветка сетки под курсором: круг догоняет курсор с лёгкой затяжкой (только для устройств с мышью)
+  (() => {
+    const glow = document.getElementById('bgGlow');
+    if (!glow || !matchMedia('(hover:hover)').matches) return;
+    const k = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0.14; // 1 = без затяжки
+    let tx = -999, ty = -999, cx = -999, cy = -999, raf = 0, fresh = true;
+    const step = () => {
+      cx += (tx - cx) * k; cy += (ty - cy) * k;
+      glow.style.setProperty('--mx', cx + 'px'); glow.style.setProperty('--my', cy + 'px');
+      raf = (Math.abs(tx - cx) > .3 || Math.abs(ty - cy) > .3) ? requestAnimationFrame(step) : 0;
+    };
+    addEventListener('pointermove', e => {
+      tx = e.clientX; ty = e.clientY;
+      if (fresh) { cx = tx; cy = ty; fresh = false; }   // первый заход — без «пролёта» из угла
       glow.classList.add('on');
-    }
-
-    // Запускаем анимацию, если она ещё не работает
-    if (!animationFrame) {
-      animationFrame = requestAnimationFrame(animate);
-    }
-  };
-
-  // ------------------------------------------
-  // Возврат фона в исходное положение
-  // ------------------------------------------
-
-  const resetParallax = () => {
-    targetX = 0;
-    targetY = 0;
-
-    if (!animationFrame && !reduceMotion) {
-      animationFrame = requestAnimationFrame(animate);
-    }
-
-    if (glow) {
-      glow.classList.remove('on');
-    }
-  };
-
-  // ------------------------------------------
-  // Прокрутка страницы
-  // ------------------------------------------
-
-  const onScroll = () => {
-    // Прогресс анимации основного контента
-    if (wrap) {
-      const rect = wrap.getBoundingClientRect();
-
-      const progress = Math.min(
-        1,
-        Math.max(
-          0,
-          (window.innerHeight * 0.55 - rect.top) / rect.height
-        )
-      );
-
-      wrap.style.setProperty(
-        '--p',
-        (progress * 100) + '%'
-      );
-    }
-
-    render();
-  };
-
-  // ------------------------------------------
-  // События
-  // ------------------------------------------
-
-  window.addEventListener(
-    'scroll',
-    onScroll,
-    { passive: true }
-  );
-
-  window.addEventListener(
-    'resize',
-    onScroll
-  );
-
-  if (hasMouse && !reduceMotion) {
-    window.addEventListener(
-      'pointermove',
-      onPointerMove,
-      { passive: true }
-    );
-
-    document.documentElement.addEventListener(
-      'mouseleave',
-      resetParallax
-    );
-  }
-
-  // Первоначальная настройка
-  onScroll();
-
-})();
-
+      if (!raf) raf = requestAnimationFrame(step);
+    }, { passive:true });
+    document.documentElement.addEventListener('mouseleave', () => { glow.classList.remove('on'); fresh = true; });
+  })();
 
   // окна в стиле старых ОС: «_» и «×» сворачивают окно до заголовка, «□» разворачивает
   (() => {
