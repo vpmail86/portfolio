@@ -206,7 +206,7 @@ nav.tb-links a.active{ color:var(--ink); font-weight:500; }
 /* секция */
 .section{ position:relative; padding:76px 0 76px 22px; border-top:0px solid var(--line); }
 .section-intro{ display:flex; justify-content:space-between; gap:24px; flex-wrap:wrap; margin-bottom:44px; }
-.section-intro h2{ font-size:clamp(24px,3vw,54px); line-height:1.2; max-width:18ch; }
+.section-intro h2{ font-size:clamp(24px,3vw,58px); line-height:1.2; max-width:18ch; }
 .section-intro h2::after{
   content:""; display:block; width:0; height:6px; margin-top:16px;
   background:conic-gradient(var(--signal) 25%, transparent 0 50%, var(--signal) 0 75%, transparent 0) 0 0/6px 6px;
@@ -230,7 +230,7 @@ nav.tb-links a.active{ color:var(--ink); font-weight:500; }
 /*.hero h1::after{ content:"_"; color:var(--signal); animation:blink 1s steps(1) infinite; }*/
 .hero h1 d{
   display:block; 
-  font-family:var(--cond); font-weight:500; font-size:34px; color:var(--ink); text-shadow:none;
+  font-family:var(--cond); font-weight:500; font-size:32px; color:var(--ink); text-shadow:none;
 }
 .hero-sub{ font-size:19px; color:var(--muted); max-width:56ch; line-height:1.6; margin-bottom:28px; }
 
@@ -471,7 +471,7 @@ footer.contact{ padding:80px var(--gap) 0; border-top:1px solid var(--line); }
 /* ---------- модальное окно (контакты) ---------- */
 .modal{
   position:fixed; inset:0; z-index:250; display:none; align-items:center; justify-content:center;
-  padding:20px; background:rgba(5,9,11,.88);
+  padding:20px; background:rgba(12,18,23,.88);backdrop-filter: blur(6px);
 }
 .modal.open{ display:flex; }
 .modal-window{
@@ -803,8 +803,8 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
   .section{ padding:56px 0 56px 22px; }
   .hero-sub{ margin-bottom:0; }
   .hero-cta{ margin-top:28px; }
-  .ticker-track{ padding:20px 0; }
-  .ticker-ico{ width:36px; height:36px; margin:0 28px; }
+  .ticker-track{ padding:10px 0; }
+  .ticker-ico{ width:42px; height:42px; margin:0 24px; }
   .hero h1{ font-size:clamp(48px,5.8vw,94px); }
   .hero h1 d{ font-size:16px; }
   .process{ grid-template-columns:1fr; }
@@ -919,7 +919,7 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
 .lab-soon b{ font-family:var(--cond); font-size:20px; color:var(--ink); font-weight:500; }
 
 /* личный блок */
-.talk{ display:grid; grid-template-columns:260px 1fr; gap:60px; align-items:center; }
+.talk{ display:grid; grid-template-columns:360px 1fr; gap:60px; align-items:center; }
 .talk-photo{ border:1.5px solid var(--ink); background:var(--card); box-shadow:6px 6px 0 var(--signal); }
 .talk-photo img{ display:block; width:100%; aspect-ratio:1; object-fit:cover; }
 .talk h3{ font-size:clamp(24px,3vw,44px); line-height:1.15; margin-bottom:18px;  }
@@ -1321,7 +1321,7 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
   <div class="talk">
     <div class="talk-photo"><img src="img/iam.jpg" alt="Vadim Pilipenko" loading="lazy"></div>
     <div>
-      <h3><span class="ru">Есть проект или пока только ощущение, что что-то не так?</span><span class="en">Have a project, or just a feeling that something is off?</span></h3>
+      <h3><span class="ru">Есть проект?</span><span class="en">Have a project?</span></h3>
       <p>
         <span class="ru">Чаще всего всё начинается именно так: человек видит, что с его сайтом или материалами что-то не так, но не может сказать, что именно. Моя задача — обозначить проблему, выбрать направление и всё сделать: от структуры до кода.</span>
         <span class="en">That is how most projects start: you can see something is wrong with your site or materials, but not what. My job is to name the problem, pick a direction and then build it, from structure to code.</span>
