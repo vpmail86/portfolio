@@ -1008,6 +1008,14 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
 }
 @media (max-width:700px){ .talk{ grid-template-columns:1fr; } .talk-photo{ } }
 @media (max-width:560px){ .pipe-out .btn{ width:calc(100% - 40px); } .words{ margin-left:22px; } }
+
+/* слайдер кейса на мобильных: картинка на всю ширину без отступов, высота блока подстраивается под пропорции кадра (см. fitSlider в скрипте) */
+@media (max-width:760px){
+  .case-visual{ min-height:0; transition:height .4s ease; }
+  .slider-track{ min-height:0; align-items:flex-start; }
+  .slide{ min-height:0; padding:0; align-items:flex-start; }
+  .slide img{ width:100%; height:auto; max-width:100%; max-height:none; object-fit:cover; }
+}
 @media (prefers-reduced-motion: reduce){ .words-track{ animation:none; } .proj-card, .proj-thumb img{ transition:none; } }
 
 /* ---------- boot-экран ---------- */
@@ -1632,10 +1640,28 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
     dot.addEventListener('click', ()=>{ sliderIndex = i; updateSlider(); });
     sliderDots.appendChild(dot);
   });
+  const caseVisual = document.querySelector('.case-visual');
+  const slideMobileMq = matchMedia('(max-width:760px)');
   function updateSlider(){
     sliderTrack.style.transform = `translateX(-${sliderIndex * 100}%)`;
     sliderDots.querySelectorAll('.dot').forEach((d, i)=> d.classList.toggle('active', i === sliderIndex));
+    fitSlider();
   }
+  // мобильная версия: высота блока = высота текущей картинки (она занимает всю ширину без отступов)
+  function fitSlider(){
+    if(!slideMobileMq.matches){ caseVisual.style.height = ''; return; }
+    const img = slides[sliderIndex].querySelector('img');
+    if(!img || !img.complete || !img.naturalWidth) return;
+    const borders = caseVisual.offsetHeight - caseVisual.clientHeight;
+    caseVisual.style.height = (img.offsetHeight + borders) + 'px';
+  }
+  slides.forEach((sl, i) => {
+    const im = sl.querySelector('img');
+    if(im) im.addEventListener('load', () => { if(i === sliderIndex) fitSlider(); });
+  });
+  addEventListener('resize', fitSlider);
+  addEventListener('load', fitSlider);
+  slideMobileMq.addEventListener('change', fitSlider);
   function sliderMove(dir){
     sliderIndex = (sliderIndex + dir + slides.length) % slides.length;
     updateSlider();
