@@ -51,6 +51,9 @@
   --cv-bg:#0E161B;
   --cv-grid:rgba(255,255,255,.05);
   --grid-hi:rgba(47,208,143,.2); /* подсвеченная сетка под курсором */
+  --dot-core:rgba(47,208,143,.5);   /* ядро точки */
+  --dot-glow:rgba(47,208,143,.17);  /* ближнее свечение */
+  --dot-glow2:rgba(47,208,143,.05); /* дальнее свечение */
   --mono:'IBM Plex Mono', ui-monospace, 'Courier New', monospace;
   --sans:var(--mono);
   --cond:'Tektur', 'IBM Plex Mono', sans-serif;
@@ -91,8 +94,10 @@ body.theme-ready{ transition:background-color .3s, color .3s; }
   opacity:1; transition:opacity .6s ease; /* плавно появляется/гаснет */
   background:radial-gradient(
     circle,
-    var(--grid-hi) 1.5px,
-    transparent 2px
+    var(--dot-core) 0, var(--dot-core) 0.5px,
+    var(--dot-glow) 1.4px,
+    var(--dot-glow2) 2.6px,
+    transparent 4.5px
   ) var(--dx,0px) var(--dy,0px)/60px 60px; /* параллакс точек: --dx/--dy задаёт скрипт */
 }
 /*.bg-glow.on{ opacity:1; }
@@ -577,6 +582,7 @@ html.light{
   --signal:#128A5C; --signal-soft:#DCF0E6;
   --cv-bg:#EFF3F3; --cv-grid:rgba(16,24,31,.05);
   --grid-hi:rgba(18,138,92,.24);
+  --dot-core:rgba(18,138,92,.5); --dot-glow:rgba(18,138,92,.2); --dot-glow2:rgba(18,138,92,.06);
   --cursor-zoom:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none'%3E%3Ccircle cx='13' cy='13' r='8' fill='%23fff' fill-opacity='.85' stroke='%2310181F' stroke-width='2.5'/%3E%3Cpath d='M19 19l8 8' stroke='%2310181F' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M13 9v8M9 13h8' stroke='%23128A5C' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 13 13, zoom-in;
 }
 html.light body{ --sh:var(--ink); }
@@ -838,8 +844,10 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
   .bg-glow{
     background:radial-gradient(
       circle,
-      var(--grid-hi) 1.5px,
-      transparent 2px
+      var(--dot-core) 0, var(--dot-core) 0.5px,
+    var(--dot-glow) 1.4px,
+    var(--dot-glow2) 2.6px,
+    transparent 4.5px
     ) var(--dx,0px) var(--dy,0px)/48px 48px; /* параллакс точек: --dx/--dy задаёт скрипт */
   }
 }
@@ -918,13 +926,14 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
 .node{ cursor:pointer; user-select:none; color:var(--muted); border-style:dashed; border-color:var(--line-strong); }
 .node.on{ color:var(--ink); border-style:solid; border-color:var(--signal); background:var(--signal-soft); box-shadow:4px 4px 0 var(--signal); }
 .node:hover, .node.on:hover{ background:var(--signal-soft); color:var(--ink); }
-.pipe-out{ position:relative; padding-bottom:32px; border:1.5px solid var(--ink); background:#05090B; color:#2FD08F; font-family:var(--mono); font-size:14px; line-height:1.6; box-shadow:6px 6px 0 var(--sh); min-height:280px; }
-.pipe-out::before{ content:"■ OUTPUT.TXT"; display:block; height:40px; line-height:40px; padding:0 12px; background:var(--signal); color:#0C1217; font-family:var(--cond); font-weight:500; font-size:14px; letter-spacing:.08em; }
+.pipe-out{ position:relative; overflow:hidden; border:1.5px solid var(--ink); background:#05090B; color:#2FD08F; font-family:var(--mono); font-size:14px; line-height:1.6; box-shadow:6px 6px 0 var(--sh); min-height:280px; }
+.pipe-out.is-collapsed{ min-height:0; }
+.pipe-out::before{ content:"■ OUTPUT.TXT"; display:block; height:40px; line-height:40px; padding:0 140px 0 12px; background:var(--signal); color:#0C1217; font-family:var(--cond); font-weight:500; font-size:14px; letter-spacing:.08em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .pipe-body{ padding:18px 20px 20px; text-shadow:0 0 6px rgba(47,208,143,.35); }
 .pipe-body p{ margin:0 0 6px; white-space:pre-wrap; }
 .pipe-body .k{ color:#7F9AA6; }
 .pipe-body .res{ color:#BFEFD9; }
-.pipe-out .btn{ margin:0 20px; background:#05090B; color:#2FD08F; border-color:#2FD08F; }
+.pipe-out .btn{ margin:0 20px 32px; background:#05090B; color:#2FD08F; border-color:#2FD08F; }
 .pipe-out .btn:hover{ background:#2FD08F; color:#05090B; }
 
 /* lab */
@@ -1799,7 +1808,7 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
       animate(win, from, to);
     };
 
-    document.querySelectorAll('.pinout, .case, .process, .term').forEach(win => {
+    document.querySelectorAll('.pinout, .case, .process, .term, .pipe-out').forEach(win => {
       const mk = (act, icon, label) => '<button type="button" class="win-btn" data-act="' + act + '" aria-label="' + label + '" title="' + label + '">' + ICONS[icon] + '</button>';
       const ctrl = document.createElement('div');
       ctrl.className = 'win-ctrl';
