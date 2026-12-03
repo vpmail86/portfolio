@@ -390,9 +390,9 @@ nav.tb-links a.active{ color:var(--ink); font-weight:500; }
 .slider-arrow.next{ right:14px; }
 .slider-arrow:hover{ background:var(--signal); border-color:var(--signal); color:#fff; }
 
-.slider-dots{ position:absolute; bottom:14px; left:0; right:0; z-index:5; display:flex; justify-content:center; gap:10px; }
-.slider-dots .dot{ width:8px; height:8px; padding:0; border:1.5px solid var(--ink); border-radius:50%; background:transparent; cursor:pointer; }
-.slider-dots .dot.active{ background:var(--ink); }
+.slider-dots{ position:absolute; bottom:18px; left:0; right:0; z-index:5; display:flex; justify-content:center; gap:10px; }
+.slider-dots .dot{ width:8px; height:8px; padding:0; border:1.5px solid var(--ink); border-radius:50%; background:transparent; cursor:pointer;opacity:.25; }
+.slider-dots .dot.active{ background:var(--ink); opacity:1;}
 
 .zoom-hint{
   position:absolute; top:14px; right:14px; z-index:5; pointer-events:none;
@@ -1156,18 +1156,6 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
       <div class="slider-track" id="sliderTrack">
 
         <div class="slide">
-          <img src="img/1.5x2.0.jpg" alt="Atios — схема ">
-        </div>
-        <div class="slide">
-          <img src="img/Atios SmartCore.png" alt="Atios — схема ">
-        </div>
-        <div class="slide">
-          <img src="img/Atios KNX Bridge.png" alt="Atios — схема ">
-        </div>
-        <div class="slide">
-          <img src="img/Atios LumaPort.png" alt="Atios — схема ">
-        </div>
-        <div class="slide">
           <img src="img/960x1200.jpg" alt="Atios — схема ">
         </div>
         <div class="slide">
@@ -1182,6 +1170,19 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
         <div class="slide">
           <img src="img/1200x1200.jpg" alt="Atios — схема ">
         </div>
+        <div class="slide">
+          <img src="img/1.5x2.0.jpg" alt="Atios — схема ">
+        </div>
+        <div class="slide">
+          <img src="img/Atios SmartCore.png" alt="Atios — схема ">
+        </div>
+        <div class="slide">
+          <img src="img/Atios KNX Bridge.png" alt="Atios — схема ">
+        </div>
+        <div class="slide">
+          <img src="img/Atios LumaPort.png" alt="Atios — схема ">
+        </div>
+
       </div>
       <button class="slider-arrow prev" onclick="sliderMove(-1)" aria-label="Previous slide">
         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15 6L9 12L15 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
