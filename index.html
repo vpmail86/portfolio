@@ -983,9 +983,33 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
 .lab-soon b{ font-family:var(--cond); font-size:20px; color:var(--ink); font-weight:500; }
 
 /* личный блок */
-.talk{ display:grid; grid-template-columns:360px 1fr; gap:60px; align-items:center; }
+.talk{ display:grid; grid-template-columns:1fr; }
+.talk p{ max-width:72ch; }
 .talk-photo{ border:1.5px solid var(--ink); background:var(--card); box-shadow:6px 6px 0 var(--signal); }
-.talk-photo img{ display:block; width:100%; aspect-ratio:1; object-fit:cover; }
+.talk-photo img{ display:block; width:100%; height:auto; aspect-ratio:1; object-fit:cover; }
+
+/* hero: слева фото, справа бейдж, h1, подзаголовок и кнопка */
+.hero-top{ display:grid; grid-template-columns:clamp(220px,25vw,400px) minmax(0,1fr); gap:clamp(28px,4vw,64px); align-items:start; }
+.hero-main{ min-width:0; }
+.hero-top .talk-photo{ position:relative; top:6px; }
+/* мобильная версия: фото (до 120px) слева от h1 в одной строке, подзаголовок и кнопка — ниже на всю ширину */
+@media (max-width:700px){
+  .hero-top{
+    grid-template-columns: min(100px,30vw) minmax(0,1fr);
+    gap: 0 24px;
+    align-items: start;
+  }
+  .hero-main{ display:contents; }                        /* h1, hero-sub и hero-cta становятся ячейками .hero-top */
+  .hero-top .talk-photo{ top:0; margin:0; align-self:center; box-shadow:3px 3px 0 var(--signal); }
+  .hero .hero-top h1{
+    margin:0; align-self:center; min-width:0;
+    font-size:clamp(20px, calc((100vw - 78px - min(120px,30vw)) / 5.8), 48px);  /* имя помещается рядом с фото */
+    overflow-wrap:anywhere;
+  }
+  .hero .hero-top h1 d{ font-size:clamp(10px,3vw,14px); }
+  .hero-top .hero-sub, .hero-top .hero-cta{ grid-column:1 / -1; }
+  .hero-top .hero-sub{ margin-top:22px; }
+}
 .talk h3{ font-size:clamp(24px,3vw,58px); line-height:1.15; margin-bottom:18px;  }
 .talk p{  margin:0 0 26px; font-size:17px; line-height:1.65; color:var(--muted); }
 
@@ -1076,12 +1100,15 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
 <div class="spine"></div>
 
 <section class="hero section">
-
   <div class="hero-doc">
     <span class="dot"></span>
     <span class="ru"><d>СПЕЦИФИКАЦИЯ :</d> ВЕБ-РАЗРАБОТКА + ТЕХНИЧЕСКАЯ ГРАФИКА</span>
     <span class="en"><d>SPECIFICATION :</d> WEB DEVELOPMENT + TECHNICAL GRAPHICS</span>
   </div>
+  <div class="hero-top">
+  <div class="talk-photo"><img src="img/iam.jpg" alt="Vadim Pilipenko" width="720" height="720" decoding="async"></div>
+  <div class="hero-main">
+  
   <h1>
     <span class="ru"><d>Цифровой ремесленник</d>Вадим Пилипенко</span>
     <span class="en"><d>Digital craftsman</d>Vadim Pilipenko</span>
@@ -1097,6 +1124,8 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
       <span class="ru">Портфолио в Figma</span><span class="en">Figma portfolio</span> <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
     </a>
   </div>
+  </div><!-- .hero-main -->
+  </div><!-- .hero-top -->
 
   <div class="spec-table">
     <div class="cell">
@@ -1406,10 +1435,9 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
 </section>
 
 
-<section class="section" id="talk">
+<!--section class="section" id="talk">
   <div class="sheet-marker"><span class="via"></span><span class="tag mono">S.08</span></div>
   <div class="talk">
-    <div class="talk-photo"><img src="img/iam.jpg" alt="Vadim Pilipenko" loading="lazy"></div>
     <div>
       <h3><span class="ru">От идеи к результату</span><span class="en">From Idea to Reality</span></h3>
       <p>
@@ -1421,7 +1449,7 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
       </button>
     </div>
   </div>
-</section>
+</section-->
 </div>
 
 <footer class="contact" id="contact">
