@@ -263,7 +263,7 @@ nav.tb-links a.active{ color:var(--ink); font-weight:500; }
 /*.hero h1::after{ content:"_"; color:var(--signal); animation:blink 1s steps(1) infinite; }*/
 .hero h1 d{
   display:block; 
-  font-family:var(--mono); font-weight:400; font-size:28px; color:var(--ink); text-shadow:none;text-transform: uppercase;
+  font-family:var(--mono); font-weight:400; font-size:28px; color:var(--ink); text-shadow:none;text-transform: uppercase;margin-top: 14px;
 }
 .hero-sub{ font-size:19px; color:var(--muted); max-width:56ch; line-height:1.6; margin-bottom:28px; }
 
@@ -956,14 +956,14 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
 .node{ cursor:pointer; user-select:none; color:var(--muted); border-style:dashed; border-color:var(--line-strong); }
 .node.on{ color:var(--ink); border-style:solid; border-color:var(--signal); background:var(--signal-soft); box-shadow:4px 4px 0 var(--signal); }
 .node:hover, .node.on:hover{ background:var(--signal-soft); color:var(--ink); }
-.pipe-out{ position:relative; overflow:hidden; border:1.5px solid var(--ink); background:#05090B; color:#2FD08F; font-family:var(--mono); font-size:14px; line-height:1.6; box-shadow:6px 6px 0 var(--sh); min-height:280px; }
+.pipe-out{ position:relative; overflow:hidden; border:1.5px solid var(--ink); background:rgba(12,18,23,.6); backdrop-filter: saturate(140%) blur(4px);color:#2FD08F; font-family:var(--mono); font-size:14px; line-height:1.6; box-shadow:6px 6px 0 var(--sh); min-height:280px; }
 .pipe-out.is-collapsed{ min-height:0; }
 .pipe-out::before{ content:"■ OUTPUT.TXT"; display:block; height:40px; line-height:40px; padding:0 140px 0 12px; background:var(--signal); color:#0C1217; font-family:var(--cond); font-weight:500; font-size:14px; letter-spacing:.08em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .pipe-body{ padding:18px 20px 20px; text-shadow:0 0 6px rgba(47,208,143,.35); }
 .pipe-body p{ margin:0 0 6px; white-space:pre-wrap; }
 .pipe-body .k{ color:#7F9AA6; }
 .pipe-body .res{ color:#BFEFD9; }
-.pipe-out .btn{ margin:0 20px 32px; background:#05090B; color:#2FD08F; border-color:#2FD08F; }
+.pipe-out .btn{ margin:0 20px 32px; background:transparent; color:#2FD08F; border-color:#2FD08F; }
 .pipe-out .btn:hover{ background:#2FD08F; color:#05090B; }
 
 /* lab */
@@ -989,7 +989,7 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
 .talk-photo img{ display:block; width:100%; height:auto; aspect-ratio:1; object-fit:cover; }
 
 /* hero: слева фото, справа бейдж, h1, подзаголовок и кнопка */
-.hero-top{ display:grid; grid-template-columns:clamp(220px,25vw,400px) minmax(0,1fr); gap:clamp(28px,4vw,64px); align-items:start; }
+.hero-top{ display:grid; grid-template-columns:clamp(220px,25vw,420px) minmax(0,1fr); gap:clamp(28px,4vw,64px); align-items:start; }
 .hero-main{ min-width:0; }
 .hero-top .talk-photo{ position:relative; top:6px; }
 /* мобильная версия: фото (до 120px) слева от h1 в одной строке, подзаголовок и кнопка — ниже на всю ширину */
@@ -1006,7 +1006,7 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
     font-size:clamp(20px, calc((100vw - 78px - min(120px,30vw)) / 5.8), 38px);  /* имя помещается рядом с фото */
     overflow-wrap:anywhere;
   }
-  .hero .hero-top h1 d{ font-size:clamp(10px,3vw,12px); }
+  .hero .hero-top h1 d{ font-size:clamp(10px,3vw,13px); }
   .hero-top .hero-sub, .hero-top .hero-cta{ grid-column:1 / -1; }
   .hero-top .hero-sub{ margin-top:22px; }
 }
@@ -1021,7 +1021,10 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
 .foot-nav a:hover{ color:var(--signal); }
 
 @media (max-width:900px){ .pipe{ grid-template-columns:1fr; } }
-@media (max-width:820px){ .lab-grid{ grid-template-columns:1fr; } }
+@media (max-width:820px){ 
+  .lab-grid{ grid-template-columns:1fr;  }
+  .hero h1 d { font-size: 20px; margin-top: 10px;}
+ }
 @media (max-width:760px){
   .proj-card, .lab-card, .pipe-out{ box-shadow:4px 4px 0 var(--sh); }
   .talk-photo{ box-shadow:4px 4px 0 var(--signal); }
@@ -1110,8 +1113,8 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
   <div class="hero-main">
   
   <h1>
-    <span class="ru"><d>Цифровой ремесленник</d>Вадим Пилипенко</span>
-    <span class="en"><d>Digital craftsman</d>Vadim Pilipenko</span>
+    <span class="ru">Вадим Пилипенко<d>Цифровой ремесленник</d></span>
+    <span class="en">Vadim Pilipenko<d>Digital craftsman</d></span>
   </h1>
 
   <p class="hero-sub">
