@@ -80,12 +80,7 @@ html.light{ color-scheme:light; }
 body{
   --sh:var(--line-strong);
   margin:0;
-  background:
-    linear-gradient(var(--paper2) 1px, transparent 1px) 0 0/100% 80px,
-    linear-gradient(90deg, var(--paper2) 1px, transparent 1px) 0 0/80px 100%,
-    var(--paper);
-  background-attachment:fixed; /* сетка зафиксирована относительно экрана */
-  background-position:0 var(--gy,0px), var(--gx,0px) 0, 0 0; /* параллакс сетки: --gx/--gy задаёт скрипт */
+  background:var(--paper); /* сетка и точки вынесены в слои глубины .bg-grid / .bg-glow */
   color:var(--ink);
   font-family:var(--sans);
   font-size:16px;
@@ -93,19 +88,44 @@ body{
 }
 body.theme-ready{ transition:background-color .3s, color .3s; }
 
-/* подсвеченная сетка: та же сетка, что и на фоне body, но ярче; видна только в круге вокруг курсора */
-.bg-glow{
-  --mx:-999px; --my:-999px;
-  position:fixed; inset:0; z-index:-1; pointer-events:none;
-  opacity:1; transition:opacity .6s ease; /* плавно появляется/гаснет */
-  background:radial-gradient(
-    circle,
-    var(--dot-core) 0, var(--dot-core) 0.5px,
-    var(--dot-glow) 1.4px,
-    var(--dot-glow2) 2.6px,
-    transparent 4.5px
-  ) var(--dx,0px) var(--dy,0px)/80px 80px; /* параллакс точек: --dx/--dy задаёт скрипт */
+/* ===== фон с глубиной: сетка и три слоя точек (дальний → ближний) =====
+   Каждый слой — тайл размером --tile × --k, чуть больше экрана; скрипт двигает его через transform
+   (GPU, без перерисовки) с разной скоростью по скроллу и курсору — отсюда ощущение объёма. */
+:root{ --tile:80px; }
+.bg-grid, .bg-glow{ position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
+.bg-grid{
+  z-index:-2;
+  /* лёгкая виньетка: к краям сетка растворяется, как уходящая вдаль плоскость */
+  -webkit-mask-image:radial-gradient(ellipse 90% 80% at 50% 42%, #000 40%, rgba(0,0,0,.4) 100%);
+          mask-image:radial-gradient(ellipse 90% 80% at 50% 42%, #000 40%, rgba(0,0,0,.4) 100%);
 }
+.bg-glow{ opacity:1; transition:opacity .6s ease; }
+.bgl{
+  --s:calc(var(--tile) * var(--k,1));
+  --r:1;                                   /* масштаб точки: дальше — мельче */
+  position:absolute; inset:calc(var(--s) * -1);
+  background-size:var(--s) var(--s);
+  will-change:transform;
+}
+.bg-grid .bgl{
+  background-image:
+    linear-gradient(var(--paper2) 1px, transparent 1px),
+    linear-gradient(90deg, var(--paper2) 1px, transparent 1px);
+}
+.bg-glow .bgl{
+  background-image:radial-gradient(
+    circle,
+    var(--dot-core) 0, var(--dot-core) calc(.5px * var(--r)),
+    var(--dot-glow) calc(1.4px * var(--r)),
+    var(--dot-glow2) calc(2.6px * var(--r)),
+    transparent calc(4.5px * var(--r))
+  );
+}
+.bgl-far { --r:.7;  opacity:.55; }   /* дальние: мелкие и тусклые */
+.bgl-mid { --r:1; }                  /* средние: на них вспыхивают «искры» */
+.bgl-near{ --r:1.8; opacity:.9; }    /* ближние: крупные, редкие, самые подвижные */
+/* слой со случайно вспыхивающими точками (рисуется скриптом поверх .bg-glow) */
+.bg-twinkle{ position:fixed; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; }
 /*.bg-glow.on{ opacity:1; }
 @media (hover:none){ .bg-glow{ display:none; } }*/
 /* зелёный «засвет» справа: свет лампы за краем экрана */
@@ -876,22 +896,7 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
   .modal-body .contact-links{ flex-direction:column; gap:18px; align-items:flex-start; }
   .hero-doc d{ display:none; }
   .slider-dots {display:none;}
-  body{
-    background:
-      linear-gradient(var(--paper2) 1px, transparent 1px) 0 0/100% 60px,
-      linear-gradient(90deg, var(--paper2) 1px, transparent 1px) 0 0/60px 100%,
-      var(--paper);
-  }
-
-  .bg-glow{
-    background:radial-gradient(
-      circle,
-      var(--dot-core) 0, var(--dot-core) 0.5px,
-    var(--dot-glow) 1.4px,
-    var(--dot-glow2) 2.6px,
-    transparent 4.5px
-    ) var(--dx,0px) var(--dy,0px)/60px 60px; /* параллакс точек: --dx/--dy задаёт скрипт */
-  }
+  :root{ --tile:60px; }
 }
 
 /* ---------- 9.9  уменьшенная анимация ---------- */
@@ -1041,7 +1046,13 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
 </head>
 <body>
 <a class="skip" href="#services"><span class="ru">К содержимому</span><span class="en">Skip to content</span></a>
-<div class="bg-glow" id="bgGlow" aria-hidden="true"></div>
+<div class="bg-grid" id="bgGrid" aria-hidden="true"><i class="bgl" style="--k:1"></i></div>
+<div class="bg-glow" id="bgGlow" aria-hidden="true">
+  <i class="bgl bgl-far"  style="--k:1"></i>
+  <i class="bgl bgl-mid"  style="--k:2"></i>
+  <i class="bgl bgl-near" style="--k:4"></i>
+</div>
+<canvas class="bg-twinkle" id="bgTwinkle" aria-hidden="true"></canvas>
 
 <div class="boot" id="boot" aria-hidden="true">
   <pre class="boot-text" id="bootText"></pre>
@@ -2106,66 +2117,119 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
     play();
   })();
 
-  // параллакс фона: сетка и точки реагируют на скролл и курсор с разной скоростью + постоянный дрейф вверх-вправо
+  // параллакс фона с глубиной: 4 слоя (сетка + 3 слоя точек) реагируют на скролл и курсор с разной скоростью
+  // + постоянный дрейф вверх-вправо; «искры» вспыхивают на средних точках и едут вместе с ними
   (() => {
-    const body = document.body;
+    const grid = document.querySelector('#bgGrid .bgl');
     const glow = document.getElementById('bgGlow');
-    if (!glow) return;
+    if (!grid || !glow) return;
 
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const hasMouse = matchMedia('(hover:hover)').matches;
 
-    // настройки: меняйте, чтобы сделать эффект сильнее или слабее
-    const GRID_SCROLL = 0;     // сетка fixed средствами CSS, скролл на неё не влияет
-    const DOT_SCROLL  = 1;     // 1 = точки неподвижны относительно экрана (слой fixed), скролл на них не влияет
-    const GRID_MOUSE  = 0;     // параллакс от курсора отключён
-    const DOT_MOUSE   = 0;     // параллакс от курсора отключён
-    const EASE        = 0.08;  // инерция: меньше = мягче
+    // ---- настройки слоёв: от дальнего к ближнему ----
+    // k      — размер тайла в клетках сетки (должен совпадать с --k в HTML)
+    // scroll — доля скролла, на которую слой «уезжает» вверх (дальше = меньше)
+    // mouse  — px смещения от курсора (дальше = меньше)
+    // dx, dy — постоянный дрейф, px/сек (x > 0 вправо, y < 0 вверх)
+    const layers = [
+      { el: grid,                                  k: 1, scroll: .05, mouse:  5, dx:  4, dy:  -4 },  // сетка
+      { el: glow.querySelector('.bgl-far'),        k: 1, scroll: .10, mouse: 10, dx:  5, dy:  -5 },
+      { el: glow.querySelector('.bgl-mid'),        k: 2, scroll: .20, mouse: 20, dx:  9, dy:  -9 },
+      { el: glow.querySelector('.bgl-near'),       k: 4, scroll: .38, mouse: 36, dx: 16, dy: -16 },
+    ].filter(l => l.el);
+    const MID = layers.find(l => l.el.classList.contains('bgl-mid'));
 
-    // постоянный дрейф, px в секунду: x > 0 вправо, y < 0 вверх
-    const GRID_DRIFT_X = 4,  GRID_DRIFT_Y = -4;
-    const DOT_DRIFT_X  = 9,  DOT_DRIFT_Y  = -9;   // точки быстрее сетки
-    const LOOP = 240;          // кратно размеру ячейки (48 и 60), поэтому цикл бесшовный
+    const SCROLL_RATE = 5;   // плавность скролла, 1/сек: меньше = слои «плывут» дольше
+    const MOUSE_RATE  = 3;   // плавность реакции на курсор
 
-    let nx = 0, ny = 0;            // курсор, от -1 до 1
-    let cx = 0, cy = 0;            // сглаженный курсор
-    let cs = scrollY, ts = scrollY; // сглаженный и целевой скролл
-    let t = 0, last = 0;           // время дрейфа, секунды
-    let raf = 0;
+    let nx = 0, ny = 0;      // курсор, -1..1
+    let cx = 0, cy = 0;      // сглаженный курсор
+    let cs = scrollY;        // сглаженный скролл
+    let t = 0, last = 0, raf = 0;
+    let tile = 80;
+    const mod = (v, m) => ((v % m) + m) % m;
 
-    const wrap = v => ((v % LOOP) + LOOP) % LOOP;
+    // ---- случайно вспыхивающие точки ----
+    const TW_RGB = '47,208,143';   // цвет вспышки (как у точек)
+    const TW_DENSITY = 110000;     // px² экрана на одну одновременную вспышку (больше = реже)
+    const TW_PEAK = 1;             // общая яркость вспышек, 0..1
+    const TW_MIN = 3, TW_MAX = 6;  // длительность одной вспышки, сек
+    const cvs = document.getElementById('bgTwinkle');
+    const ctx = cvs && cvs.getContext('2d');
+    let W = 0, H = 0, maxSpots = 8, nextSpawn = 0, midX = 0, midY = 0;
+    const spots = [];
 
-    const apply = () => {
-      if (reduce) {
-        // без параллакса и дрейфа: точки привязаны к странице и лежат ровно на сетке
-        glow.style.setProperty('--dy', '0px');
-        return;
+    const sizeAll = () => {
+      tile = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tile')) || 80; // 80px / 60px на мобильных
+      W = innerWidth; H = innerHeight;
+      if (ctx) {
+        const dpr = Math.min(2, devicePixelRatio || 1);
+        cvs.width = Math.round(W * dpr); cvs.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        maxSpots = Math.min(14, Math.max(4, Math.round(W * H / TW_DENSITY)));
       }
-      // сетка скроллится вместе со страницей, добавляем только разницу
-      const gy = scrollY * GRID_SCROLL - cy * GRID_MOUSE + wrap(t * GRID_DRIFT_Y);
-      const gx = -cx * GRID_MOUSE + wrap(t * GRID_DRIFT_X);
-      // точки: слой fixed, компенсируем скролл и оставляем нужную долю
-      const dy = -scrollY * (1 - DOT_SCROLL) + cy * DOT_MOUSE + wrap(t * DOT_DRIFT_Y);
-      const dx = cx * DOT_MOUSE + wrap(t * DOT_DRIFT_X);
-      body.style.setProperty('--gx', gx.toFixed(2) + 'px');
-      body.style.setProperty('--gy', gy.toFixed(2) + 'px');
-      glow.style.setProperty('--dx', dx.toFixed(2) + 'px');
-      glow.style.setProperty('--dy', dy.toFixed(2) + 'px');
+    };
+
+    const spawn = tt => {
+      if (!MID) return;
+      // случайная точка экрана → ближайший узел решётки среднего слоя; вспышка «приклеена» к узлу (i, j)
+      const s = tile * MID.k;
+      const i = Math.round((Math.random() * W - midX - s / 2) / s);
+      const j = Math.round((Math.random() * H - midY - s / 2) / s);
+      const x = midX + s / 2 + i * s, y = midY + s / 2 + j * s;
+      if (x < 0 || x > W || y < 0 || y > H) return;
+      spots.push({ i, j, t0: tt, dur: TW_MIN + Math.random() * (TW_MAX - TW_MIN),
+                   peak: (.55 + Math.random() * .45) * TW_PEAK, r: 12 + Math.random() * 8 });
+    };
+
+    const twinkle = tt => {
+      if (!ctx || !MID) return;
+      ctx.clearRect(0, 0, W, H);
+      if (tt >= nextSpawn && spots.length < maxSpots) { spawn(tt); nextSpawn = tt + .3 + Math.random() * .9; }
+      const s = tile * MID.k;
+      for (let n = spots.length - 1; n >= 0; n--) {
+        const sp = spots[n], p = (tt - sp.t0) / sp.dur;
+        const x = midX + s / 2 + sp.i * s, y = midY + s / 2 + sp.j * s;   // едет вместе со слоем: скролл + курсор + дрейф
+        if (p >= 1 || x < -30 || x > W + 30 || y < -30 || y > H + 30) { spots.splice(n, 1); continue; }
+        const e = Math.sin(Math.PI * p), a = e * e * sp.peak;   // плавно разгорается и гаснет
+        const g = ctx.createRadialGradient(x, y, 0, x, y, sp.r);
+        g.addColorStop(0,   'rgba(' + TW_RGB + ',' + (a * .95).toFixed(3) + ')');
+        g.addColorStop(.18, 'rgba(' + TW_RGB + ',' + (a * .5).toFixed(3) + ')');
+        g.addColorStop(.5,  'rgba(' + TW_RGB + ',' + (a * .14).toFixed(3) + ')');
+        g.addColorStop(1,   'rgba(' + TW_RGB + ',0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(x, y, sp.r, 0, 6.2832); ctx.fill();
+      }
+    };
+
+    // ---- положение слоёв ----
+    const apply = () => {
+      for (const l of layers) {
+        // полное смещение слоя: скролл (вверх) + курсор (против движения) + дрейф
+        const X = -cx * l.mouse + t * l.dx;
+        const Y = -cs * l.scroll - cy * l.mouse + t * l.dy;
+        const s = tile * l.k;                         // тайл повторяется, поэтому берём остаток от размера тайла
+        l.el.style.transform = 'translate3d(' + mod(X, s).toFixed(2) + 'px,' + mod(Y, s).toFixed(2) + 'px,0)';
+        if (l === MID) { midX = X; midY = Y; }
+      }
     };
 
     const step = now => {
       const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; // после паузы вкладки без скачка
       last = now;
       t += dt;
-      cx += (nx - cx) * EASE;
-      cy += (ny - cy) * EASE;
-      cs += (ts - cs) * 0.18;
+      // экспоненциальное сглаживание: одинаково плавно на 60 и 144 Гц
+      cs += (scrollY - cs) * (1 - Math.exp(-dt * SCROLL_RATE));
+      const km = 1 - Math.exp(-dt * MOUSE_RATE);
+      cx += (nx - cx) * km;
+      cy += (ny - cy) * km;
       apply();
-      raf = requestAnimationFrame(step);   // дрейф идёт всегда
+      twinkle(t);
+      raf = requestAnimationFrame(step);
     };
 
-    addEventListener('scroll', apply, { passive:true });
-    addEventListener('resize', () => { ts = scrollY; cs = ts; apply(); });
+    addEventListener('resize', () => { sizeAll(); cs = scrollY; apply(); });
 
     if (!reduce && hasMouse) {
       addEventListener('pointermove', e => {
@@ -2175,8 +2239,10 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
       document.documentElement.addEventListener('mouseleave', () => { nx = 0; ny = 0; });
     }
 
+    sizeAll();
+    if (reduce) return;   // без анимации: слои стоят ровно, сетка и точки совпадают
     apply();
-    if (!reduce) raf = requestAnimationFrame(step);
+    raf = requestAnimationFrame(step);
   })();
 
   // плавная (инерционная) прокрутка колесом мыши; тач, клавиатура, якоря и полоса прокрутки остаются нативными
