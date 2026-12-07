@@ -84,7 +84,7 @@ body{
     linear-gradient(var(--paper2) 1px, transparent 1px) 0 0/100% 80px,
     linear-gradient(90deg, var(--paper2) 1px, transparent 1px) 0 0/80px 100%,
     var(--paper);
-  background-attachment:local;
+  background-attachment:fixed; /* сетка зафиксирована относительно экрана */
   background-position:0 var(--gy,0px), var(--gx,0px) 0, 0 0; /* параллакс сетки: --gx/--gy задаёт скрипт */
   color:var(--ink);
   font-family:var(--sans);
@@ -859,13 +859,16 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
   .hero-sub{ margin-bottom:0; }
   .hero-cta{ margin-top:28px; }
   .ticker-track{ padding:26px 0; }
-  .ticker-ico{ width:44px; height:44px; margin:0 22px; }
+  .ticker-ico{ width:50px; height:50px; margin:0 25px;transform:none!important; }
   .hero h1{ font-size:clamp(48px,5.8vw,94px); }
   .hero h1 d{ font-size:14px; }
   .process{ grid-template-columns:1fr; }
   .process .step{ border-left:none !important; border-top:1px solid var(--line); }
   .process .step:first-child{ border-top:none; }
-
+  .section-intro {
+    gap: 0;
+    margin-bottom: 24px;
+  }
   .cta-row{ margin-top:34px; }
   .btn{ width:100%; justify-content:center; }
   .modal{ padding:12px; }
@@ -2113,10 +2116,10 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
     const hasMouse = matchMedia('(hover:hover)').matches;
 
     // настройки: меняйте, чтобы сделать эффект сильнее или слабее
-    const GRID_SCROLL = 0.10;  // доля прокрутки, на которую «отстаёт» сетка
-    const DOT_SCROLL  = 0.30;  // то же для точек (больше = точки «дальше»)
-    const GRID_MOUSE  = 6;     // px, смещение сетки от курсора
-    const DOT_MOUSE   = 16;    // px, смещение точек от курсора
+    const GRID_SCROLL = 0;     // сетка fixed средствами CSS, скролл на неё не влияет
+    const DOT_SCROLL  = 1;     // 1 = точки неподвижны относительно экрана (слой fixed), скролл на них не влияет
+    const GRID_MOUSE  = 0;     // параллакс от курсора отключён
+    const DOT_MOUSE   = 0;     // параллакс от курсора отключён
     const EASE        = 0.08;  // инерция: меньше = мягче
 
     // постоянный дрейф, px в секунду: x > 0 вправо, y < 0 вверх
@@ -2135,14 +2138,14 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
     const apply = () => {
       if (reduce) {
         // без параллакса и дрейфа: точки привязаны к странице и лежат ровно на сетке
-        glow.style.setProperty('--dy', (-scrollY) + 'px');
+        glow.style.setProperty('--dy', '0px');
         return;
       }
       // сетка скроллится вместе со страницей, добавляем только разницу
-      const gy = cs * GRID_SCROLL - cy * GRID_MOUSE + wrap(t * GRID_DRIFT_Y);
+      const gy = scrollY * GRID_SCROLL - cy * GRID_MOUSE + wrap(t * GRID_DRIFT_Y);
       const gx = -cx * GRID_MOUSE + wrap(t * GRID_DRIFT_X);
       // точки: слой fixed, компенсируем скролл и оставляем нужную долю
-      const dy = -cs * (1 - DOT_SCROLL) + cy * DOT_MOUSE + wrap(t * DOT_DRIFT_Y);
+      const dy = -scrollY * (1 - DOT_SCROLL) + cy * DOT_MOUSE + wrap(t * DOT_DRIFT_Y);
       const dx = cx * DOT_MOUSE + wrap(t * DOT_DRIFT_X);
       body.style.setProperty('--gx', gx.toFixed(2) + 'px');
       body.style.setProperty('--gy', gy.toFixed(2) + 'px');
@@ -2161,7 +2164,7 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
       raf = requestAnimationFrame(step);   // дрейф идёт всегда
     };
 
-    addEventListener('scroll', () => { ts = scrollY; if (reduce) apply(); }, { passive:true });
+    addEventListener('scroll', apply, { passive:true });
     addEventListener('resize', () => { ts = scrollY; cs = ts; apply(); });
 
     if (!reduce && hasMouse) {
@@ -2174,6 +2177,52 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
 
     apply();
     if (!reduce) raf = requestAnimationFrame(step);
+  })();
+
+  // плавная (инерционная) прокрутка колесом мыши; тач, клавиатура, якоря и полоса прокрутки остаются нативными
+  (() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+
+    const EASE = 0.1;      // плавность: меньше = мягче и дольше «доезжает» (0.06–0.2)
+    const SPEED = 1;       // множитель шага колеса
+
+    const root = document.documentElement;
+    let target = scrollY, current = scrollY, raf = 0;
+    const maxScroll = () => Math.max(0, root.scrollHeight - innerHeight);
+
+    // есть ли у элемента собственная прокрутка (меню, модалки и т.п.) — тогда не вмешиваемся
+    const innerScroller = (el, dy) => {
+      for (; el && el !== document.body && el !== root; el = el.parentElement) {
+        const oy = getComputedStyle(el).overflowY;
+        if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight) {
+          if (dy < 0 ? el.scrollTop > 0 : el.scrollTop + el.clientHeight < el.scrollHeight) return true;
+        }
+      }
+      return false;
+    };
+
+    const step = () => {
+      current += (target - current) * EASE;
+      if (Math.abs(target - current) < 0.5) current = target;
+      window.scrollTo({ top: current, behavior: 'instant' }); // instant: иначе CSS scroll-behavior:smooth «борется» с анимацией
+      raf = current === target ? 0 : requestAnimationFrame(step);
+    };
+
+    addEventListener('wheel', e => {
+      if (e.defaultPrevented || e.ctrlKey || e.shiftKey) return;     // зум, горизонталь
+      if (document.body.style.overflow === 'hidden') return;         // открыто меню / модалка / лайтбокс
+      if (innerScroller(e.target, e.deltaY)) return;
+      e.preventDefault();
+      if (!raf) target = current = scrollY;                          // синхронизация после нативной прокрутки
+      const k = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1;
+      target = Math.min(maxScroll(), Math.max(0, target + e.deltaY * k * SPEED));
+      if (!raf) raf = requestAnimationFrame(step);
+    }, { passive:false });
+
+    // любая другая прокрутка (клавиши, якоря, перетаскивание полосы) — просто запоминаем позицию
+    addEventListener('scroll', () => { if (!raf) target = current = scrollY; }, { passive:true });
+    addEventListener('resize', () => { target = Math.min(target, maxScroll()); });
   })();
 
   // ticker: «лупа» — иконки у центра ленты крупнее, к краям меньше; подсказка с названием при наведении
