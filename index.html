@@ -42,6 +42,7 @@
    1. ПЕРЕМЕННЫЕ
    ===================================================================== */
 :root{
+  --ticker-speed:90s; /* длительность одного круга ticker: больше = медленнее (было 58s) */
   --paper:#0C1217;
   --paper2:#121B22;
   --ink:#E4ECEE;
@@ -313,7 +314,7 @@ nav.tb-links a.active{ color:var(--ink); font-weight:500; }
   -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%);
           mask-image:linear-gradient(90deg, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%);
 }
-.ticker-track{ display:flex; align-items:center; width:max-content; padding:44px 0; animation:tick 58s linear infinite; }
+.ticker-track{ display:flex; align-items:center; width:max-content; padding:44px 0; animation:tick var(--ticker-speed,90s) linear infinite; }
 .ticker-ico{ width:44px; height:44px; flex:none; margin:0 40px; color:var(--muted); transition:color .2s ease; will-change:transform; } /* масштаб «лупы» задаёт скрипт */
 .ticker-ico:hover{ color:var(--signal); }
 
@@ -2035,7 +2036,7 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
     };
     const B = {
       landing:     { n:['Лендинг','Landing page'], t:['figma','html','ps','framer'],
-                     r:['одностраничный сайт — от макета до публикации','one-page site — from mockup to launch'] },
+                     r:['одностраничный сайт - от макета до публикации','one-page site — from mockup to launch'] },
       shop:        { n:['Магазин','Online store'], t:['figma','html','react','ps'],
                      r:['каталог, карточки товаров и оформление заказа','catalog, product cards and checkout'] },
       infographic: { n:['Инфографика','Infographics'], t:['corel','ps','figma'],
