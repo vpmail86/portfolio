@@ -273,6 +273,8 @@ nav.tb-links a.active{ color:var(--ink); font-weight:500; }
 .spec-table .cell:last-child{ border-right:none; }
 .spec-table .cell .k{ display:block; margin-bottom:9px; font-family:var(--mono); font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.07em; }
 .spec-table .cell .v{ font-size:16px; font-weight:500; line-height:1.35; }
+.spec-table .cell .k{ display:flex; align-items:center; gap:8px; }
+.spec-table .cell .k .k-ico{ flex:none; width:16px; height:16px; color:var(--signal); }
 .count{ font-weight:inherit; font-variant-numeric:tabular-nums; color:var(--signal); }
 .v b{ color:var(--signal); font-weight:inherit; }
 
@@ -711,6 +713,8 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
 
   .spec-table .cell{ padding:38px 40px; }
   .spec-table .cell .k{ font-size:16px; margin-bottom:12px; }
+  .spec-table .cell .k{ gap:12px; }
+  .spec-table .cell .k .k-ico{ width:22px; height:22px; }
   .spec-table .cell .v{ font-size:23px; }
 
   .pin-tag{ font-size:15px; padding:26px 24px; }
@@ -1120,8 +1124,8 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
   </h1>
 
   <p class="hero-sub">
-    <span class="ru">Разрабатываю сайты, интерфейсы, техническую инфографику. Профильное дизайн-образование, более 15 лет практики в коде.</span>
-    <span class="en">I develop websites, interfaces, technical infographics. Professional design education, more than 15 years of coding experience.</span>
+    <span class="ru">Привет! Я разрабатываю сайты, интерфейсы и техническую инфографику. За плечами более 15 лет практики в дизайне и коде.</span>
+    <span class="en">Hi! I develop websites, interfaces, and technical infographics. I have over 15 years of experience in design and coding.</span>
   </p>
 
   <div class="hero-cta">
@@ -1134,19 +1138,19 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
 
   <div class="spec-table">
     <div class="cell">
-      <span class="k"><span class="ru">Роль</span><span class="en">Role</span></span>
+      <span class="k"><svg class="k-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span class="ru">Роль</span><span class="en">Role</span></span>
       <span class="v"><span class="ru">Веб-разработчик / дизайнер</span><span class="en">Web developer / designer</span></span>
     </div>
     <div class="cell">
-      <span class="k"><span class="ru">Фокус</span><span class="en">Focus</span></span>
+      <span class="k"><svg class="k-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span class="ru">Фокус</span><span class="en">Focus</span></span>
       <span class="v"><span class="ru">Сайты, дизайн, техническая графика</span><span class="en">Sites, design, technical graphics</span></span>
     </div>
     <div class="cell">
-      <span class="k"><span class="ru">Опыт</span><span class="en">Experience</span></span>
+      <span class="k"><svg class="k-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span class="ru">Опыт</span><span class="en">Experience</span></span>
       <span class="v"><span class="ru"><b class="count" data-to="15">15</b><b>+</b> лет разработки</span><span class="en"><b class="count" data-to="15">15</b><b>+</b> years in development</span></span>
     </div>
     <div class="cell">
-      <span class="k"><span class="ru">База</span><span class="en">Based in</span></span>
+      <span class="k"><svg class="k-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 00-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="ru">База</span><span class="en">Based in</span></span>
       <span class="v"><span class="ru">Беларусь · удалённо</span><span class="en">Belarus · remote</span></span>
     </div>
   </div>
@@ -1207,7 +1211,7 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
   <div class="sheet-marker"><span class="via"></span><span class="tag mono">S.02</span></div>
   <div class="section-intro">
     <h2><span class="ru">Что я делаю</span><span class="en">What I do</span></h2>
-    <p class="note"><span class="ru">Проектирую, рисую, верстаю, объясняю: пять направлений в одних руках.</span><span class="en">I plan, draw, code and explain: five disciplines in one pair of hands.</span></p>
+    <p class="note"><span class="ru">Дизайн  и код: пять направлений в одних руках.</span><span class="en">Design and code: five areas in one.</span></p>
   </div>
 
   <div class="pinout">
