@@ -120,6 +120,7 @@ body::before{
     radial-gradient(ellipse 38% 46% at 100% 34%, var(--lamp-core), transparent 100%),
     radial-gradient(ellipse 62% 95% at 100% 40%, var(--lamp-soft), transparent 100%);
   animation:lamp 9s ease-in-out infinite alternate;
+  will-change:opacity; transform:translateZ(0);
 }
 @keyframes lamp{ from{ opacity:.82; } to{ opacity:1; } }
 @media (max-width:760px){
@@ -180,9 +181,9 @@ html.light .theme-btn .ico-moon{ display:none; }
   position:sticky; top:0; z-index:50;
   display:flex; align-items:center; justify-content:space-between;
   padding:12px var(--gap);
-  background:rgba(12,18,23,.88);
-  backdrop-filter:blur(6px);
-  border-bottom:1.5px solid var(--ink);
+  background:rgba(12,18,23,.92);
+  backdrop-filter: saturate(110%) blur(6px);
+  border-bottom:1.5px solid #1B272A;
 }
 .tb-left{ display:flex; align-items:center; gap:14px; }
 .tb-mark{
@@ -268,8 +269,7 @@ nav.tb-links a.active{ color:var(--ink); font-weight:500; }
 .hero-sub{ font-size:19px; color:var(--muted); max-width:56ch; line-height:1.6; margin-bottom:28px; }
 
 .spec-table{ display:grid; grid-template-columns:repeat(4,1fr); border:1.5px solid var(--ink); border-radius:var(--radius); overflow:hidden; }
-.spec-table .cell{ padding:16px 18px; border-right:1px solid var(--line); background: rgba(12,18,23,.6);
-  backdrop-filter: saturate(140%) blur(4px); }
+.spec-table .cell{ padding:16px 18px; border-right:1px solid var(--line); background: rgba(12,18,23,.78); }
 .spec-table .cell:last-child{ border-right:none; }
 .spec-table .cell .k{ display:block; margin-bottom:9px; font-family:var(--mono); font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.07em; }
 .spec-table .cell .v{ font-size:16px; font-weight:500; line-height:1.35; }
@@ -337,8 +337,8 @@ nav.tb-links a.active{ color:var(--ink); font-weight:500; }
   border-top:1px solid var(--line); transition:background .2s;
 }
 .pin-row:first-child{ border-top:none; }
-.pin-row:nth-child(odd){ background: rgba(12,18,23,.6);
-  backdrop-filter: saturate(140%) blur(4px);}
+.pin-row:nth-child(odd){ background: rgba(12,18,23,.78);
+  }
 .pin-row::before{
   content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--signal);
   transform:scaleY(0); transform-origin:top; transition:transform .25s ease;
@@ -383,6 +383,7 @@ nav.tb-links a.active{ color:var(--ink); font-weight:500; }
   border:1.5px solid var(--ink); border-radius:var(--radius); overflow:hidden; /*background:var(--card);*/
 }
 .case-visual{
+  contain:layout paint;
   position:relative; min-height:340px; overflow:hidden; border-right:1.5px solid var(--ink); touch-action:pan-y;
   /*background:
     repeating-linear-gradient(0deg, var(--cv-grid) 0 1px, transparent 1px 24px),
@@ -403,7 +404,7 @@ nav.tb-links a.active{ color:var(--ink); font-weight:500; }
 }
 .case-visual:hover::after{ inset:6px; }*/
 
-.case-body{ display:flex; flex-direction:column; justify-content:center; padding:34px; background: rgba(12,18,23,.6);backdrop-filter: saturate(140%) blur(4px);}
+.case-body{ display:flex; flex-direction:column; justify-content:center; padding:34px; background: rgba(12,18,23,.78);}
 .case-kicker{ margin-bottom:10px; font-family:var(--mono); font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.07em; }
 .case-body h3{ font-size:20px; line-height:1.2; margin-bottom:14px; }
 .case-body p{ font-size:15px; color:var(--muted); line-height:1.65; margin:0 0 14px; }
@@ -416,7 +417,7 @@ nav.tb-links a.active{ color:var(--ink); font-weight:500; }
 .case-disclaimer{ margin-top:18px; padding-top:14px; border-top:1px dashed var(--line); font-size:12px; font-style:italic; color:var(--muted); line-height:1.5; }
 
 /* ---------- slider ---------- */
-.slider-track{ display:flex; height:100%; min-height:340px; transition:transform var(--slide-speed) ease; }
+.slider-track{ display:flex; height:100%; min-height:340px; transition:transform var(--slide-speed) ease; will-change:transform; backface-visibility:hidden; }
 .slide{ position:relative; min-width:100%; min-height:340px; display:flex; align-items:center; justify-content:center; padding:34px; }
 .slide:not(.empty){ cursor:var(--cursor-zoom); }
 .slide img{ max-width:100%; max-height:400px; object-fit:contain; display:block; }
@@ -474,7 +475,7 @@ nav.tb-links a.active{ color:var(--ink); font-weight:500; }
 
 /* ---------- process ---------- */
 .process{ display:grid; grid-template-columns:repeat(5,1fr); border:1.5px solid var(--ink); border-radius:var(--radius); overflow:hidden; }
-.process .step{ position:relative; overflow:hidden; padding:26px 20px; border-left:1px solid var(--line); background:rgba(12,18,23,.6); transition:background .25s;backdrop-filter: saturate(140%) blur(4px); }
+.process .step{ position:relative; overflow:hidden; padding:26px 20px; border-left:1px solid var(--line); background:rgba(12,18,23,.78); transition:background .25s; }
 .process .step:first-child{ border-left:none; }
 .process .step::after{ content:""; position:absolute; left:0; bottom:0; width:0; height:3px; background:var(--signal); transition:width .4s ease; }
 .process .step:hover{ background:var(--signal-soft); }
@@ -957,7 +958,7 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
 .node{ cursor:pointer; user-select:none; color:var(--muted); border-style:dashed; border-color:var(--line-strong); }
 .node.on{ color:var(--ink); border-style:solid; border-color:var(--signal); background:var(--signal-soft); box-shadow:4px 4px 0 var(--signal); }
 .node:hover, .node.on:hover{ background:var(--signal-soft); color:var(--ink); }
-.pipe-out{ position:relative; overflow:hidden; border:1.5px solid var(--ink); background:rgba(12,18,23,.6); backdrop-filter: saturate(140%) blur(4px);color:#2FD08F; font-family:var(--mono); font-size:14px; line-height:1.6; box-shadow:6px 6px 0 var(--sh); min-height:280px; }
+.pipe-out{ position:relative; overflow:hidden; border:1.5px solid var(--ink); background:rgba(12,18,23,.78); color:#2FD08F; font-family:var(--mono); font-size:14px; line-height:1.6; box-shadow:6px 6px 0 var(--sh); min-height:280px; }
 .pipe-out.is-collapsed{ min-height:0; }
 .pipe-out::before{ content:"■ OUTPUT.TXT"; display:block; height:40px; line-height:40px; padding:0 140px 0 12px; background:var(--signal); color:#0C1217; font-family:var(--cond); font-weight:500; font-size:14px; letter-spacing:.08em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .pipe-body{ padding:18px 20px 20px; text-shadow:0 0 6px rgba(47,208,143,.35); }
@@ -1256,31 +1257,31 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
       <div class="slider-track" id="sliderTrack">
         
         <div class="slide">
-          <img src="img/1200x1200.jpg" alt="Atios — схема ">
+          <img src="img/1200x1200.jpg" alt="Atios — схема " decoding="async">
         </div>
         <div class="slide">
-          <img src="img/1.5x2.0.jpg" alt="Atios — схема ">
+          <img src="img/1.5x2.0.jpg" alt="Atios — схема " decoding="async">
         </div>
         <div class="slide">
-          <img src="img/Atios SmartCore.png" alt="Atios — схема ">
+          <img src="img/Atios SmartCore.png" alt="Atios — схема " decoding="async">
         </div>
         <div class="slide">
-          <img src="img/Atios KNX Bridge.png" alt="Atios — схема ">
+          <img src="img/Atios KNX Bridge.png" alt="Atios — схема " decoding="async">
         </div>
         <div class="slide">
-          <img src="img/Atios LumaPort.png" alt="Atios — схема ">
+          <img src="img/Atios LumaPort.png" alt="Atios — схема " decoding="async">
         </div>
         <div class="slide">
-          <img src="img/960x1200.jpg" alt="Atios — схема ">
+          <img src="img/960x1200.jpg" alt="Atios — схема " decoding="async">
         </div>
         <div class="slide">
-          <img src="img/960x1200-2.jpg" alt="Atios — схема ">
+          <img src="img/960x1200-2.jpg" alt="Atios — схема " decoding="async">
         </div>
         <div class="slide">
-          <img src="img/960х1200.jpg" alt="Atios — схема ">
+          <img src="img/960х1200.jpg" alt="Atios — схема " decoding="async">
         </div>
         <div class="slide">
-          <img src="img/1200x628.jpg" alt="Atios — схема ">
+          <img src="img/1200x628.jpg" alt="Atios — схема " decoding="async">
         </div>
 
       </div>
@@ -2156,7 +2157,7 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
 
     const SCROLL_RATE = 5;   // плавность скролла, 1/сек: меньше = слои «плывут» дольше
     const MOUSE_RATE  = 3;   // плавность реакции на курсор
-    const MAX_DPR     = 1.5; // потолок разрешения canvas (экономит видеопамять на retina)
+    const MAX_DPR     = 1;   // потолок разрешения canvas (экономит видеопамять на retina)
 
     let nx = 0, ny = 0;      // курсор, -1..1
     let cx = 0, cy = 0;      // сглаженный курсор
@@ -2271,6 +2272,10 @@ html.light .modal-close:hover{ background:var(--paper); color:var(--ink); }
     };
 
     const step = now => {
+      if (document.hidden) { last = 0; raf = requestAnimationFrame(step); return; }
+      // в простое (нет скролла и движения мыши) хватает ~30 кадров/с: дрейф очень медленный
+      const idle = Math.abs(scrollY - cs) < .3 && Math.abs(nx - cx) < .002 && Math.abs(ny - cy) < .002;
+      if (idle && last && now - last < 30) { raf = requestAnimationFrame(step); return; }
       const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; // после паузы вкладки без скачка
       last = now;
       t += dt;
